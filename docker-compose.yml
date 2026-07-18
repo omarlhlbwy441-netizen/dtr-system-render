@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  gateway:
+    build: ./gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - AUTH_SERVICE_URL=http://auth:8001
+      - CORE_SERVICE_URL=http://core:8002
+      - ANALYTICS_SERVICE_URL=http://analytics:8003
+      - NOTIFICATION_SERVICE_URL=http://notification:8004
+      - PAYMENT_SERVICE_URL=http://payment:8005
+    depends_on:
+      - auth
+      - core
+      - analytics
+      - notification
+      - payment
+
+  auth:
+    build: ./services/auth
+    ports:
+      - "8001:8001"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - SECRET_KEY=${SECRET_KEY}
+
+  core:
+    build: ./services/core
+    ports:
+      - "8002:8002"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+
+  analytics:
+    build: ./services/analytics
+    ports:
+      - "8003:8003"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+
+  notification:
+    build: ./services/notification
+    ports:
+      - "8004:8004"
+
+  payment:
+    build: ./services/payment
+    ports:
+      - "8005:8005"
+    environment:
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=${DB_USER:-postgres}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=${DB_NAME:-dtr_system}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: dtr-system-gateway
+    runtime: docker
+    plan: standard
+    dockerfilePath: ./gateway/Dockerfile
+    envVars:
+      - key: AUTH_SERVICE_URL
+        value: https://dtr-system-auth.onrender.com
+      - key: CORE_SERVICE_URL
+        value: https://dtr-system-core.onrender.com
+      - key: ANALYTICS_SERVICE_URL
+        value: https://dtr-system-analytics.onrender.com
+      - key: NOTIFICATION_SERVICE_URL
+        value: https://dtr-system-notification.onrender.com
+      - key: PAYMENT_SERVICE_URL
+        value: https://dtr-system-payment.onrender.com
+
+  - type: web
+    name: dtr-system-auth
+    runtime: docker
+    dockerfilePath: ./services/auth/Dockerfile
+    plan: starter
+
+  - type: web
+    name: dtr-system-core
+    runtime: docker
+    dockerfilePath: ./services/core/Dockerfile
+    plan: starter
+
+  - type: web
+    name: dtr-system-analytics
+    runtime: docker
+    dockerfilePath: ./services/analytics/Dockerfile
+    plan: starter
+
+  - type: web
+    name: dtr-system-notification
+    runtime: docker
+    dockerfilePath: ./services/notification/Dockerfile
+    plan: starter
+
+  - type: web
+    name: dtr-system-payment
+    runtime: docker
+    dockerfilePath: ./services/payment/Dockerfile
+    plan: starter
+
+databases:
+  - name: dtr-system-db
+    plan: free
+    postgresMajorVersion: 15
